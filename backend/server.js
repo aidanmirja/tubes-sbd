@@ -37,6 +37,12 @@ function pageParams(q) {
   return { page, limit, offset: (page - 1) * limit };
 }
 const likePrefix = (s) => String(s).replace(/[\\%_]/g, '\\$&') + '%';
+// Jumlah baris total, hanya dihitung bila klien minta (?count=1), mis. untuk tombol "Terakhir".
+async function countIf(req, table, where, params) {
+  if (!req.query.count) return {};
+  const [[c]] = await pool.execute(`SELECT COUNT(*) AS n FROM ${table} ${where}`, params);
+  return { total: Number(c.n) };
+}
 const isId = (s) => typeof s === 'string' && /^[0-9a-f]{32}$/i.test(s);
 
 async function audit(conn, table, action, pk, oldV, newV, user) {
@@ -83,11 +89,12 @@ app.get('/api/customers', auth, wrap(async (req, res) => {
   const w = [], p = [];
   if (req.query.q) { w.push('customer_city LIKE ?'); p.push(likePrefix(req.query.q)); }
   if (req.query.state) { w.push('customer_state = ?'); p.push(String(req.query.state).toUpperCase()); }
+  const where = w.length ? 'WHERE ' + w.join(' AND ') : '';
   const [rows] = await pool.execute(
     `SELECT customer_id, customer_unique_id, customer_zip_code_prefix, customer_city, customer_state
-     FROM customers ${w.length ? 'WHERE ' + w.join(' AND ') : ''} ORDER BY customer_city, customer_id LIMIT ${limit + 1} OFFSET ${offset}`,
+     FROM customers ${where} ORDER BY customer_city, customer_id LIMIT ${limit + 1} OFFSET ${offset}`,
     p);
-  res.json({ rows: rows.slice(0, limit), hasNext: rows.length > limit });
+  res.json({ rows: rows.slice(0, limit), hasNext: rows.length > limit, ...(await countIf(req, 'customers', where, p)) });
 }));
 
 app.get('/api/customers/:id', auth, wrap(async (req, res) => {
@@ -171,11 +178,12 @@ app.get('/api/products', auth, wrap(async (req, res) => {
   const { limit, offset } = pageParams(req.query);
   const w = [], p = [];
   if (req.query.q) { w.push('product_category_name LIKE ?'); p.push(likePrefix(req.query.q)); }
+  const where = w.length ? 'WHERE ' + w.join(' AND ') : '';
   const [rows] = await pool.execute(
     `SELECT product_id, product_category_name, product_weight_g, stock_qty FROM products
-     ${w.length ? 'WHERE ' + w.join(' AND ') : ''} ORDER BY product_category_name, product_id LIMIT ${limit + 1} OFFSET ${offset}`,
+     ${where} ORDER BY product_category_name, product_id LIMIT ${limit + 1} OFFSET ${offset}`,
     p);
-  res.json({ rows: rows.slice(0, limit), hasNext: rows.length > limit });
+  res.json({ rows: rows.slice(0, limit), hasNext: rows.length > limit, ...(await countIf(req, 'products', where, p)) });
 }));
 
 function productInput(b, partial) {
@@ -241,7 +249,9 @@ app.delete('/api/products/:id', auth, allow('admin'), wrap(async (req, res) => {
 }));
 
 // ---------- orders: pencarian + paginasi pada tabel besar ----------
-// Tidak memakai COUNT(*) total (mahal di 1 juta baris); cukup ambil limit+1 untuk tahu ada halaman berikutnya.
+// COUNT(*) total TIDAK dihitung di setiap halaman (mahal di 1 juta baris); cukup ambil limit+1 untuk tahu ada halaman berikutnya.
+// Total hanya dihitung bila klien mengirim ?count=1 (dipakai tombol "Terakhir").
+// Subquery hanya membaca indeks (order_purchase_timestamp + PK) lalu JOIN ke baris penuh, supaya OFFSET besar tidak membaca 1 juta baris utuh.
 app.get('/api/orders', auth, wrap(async (req, res) => {
   const { limit, offset } = pageParams(req.query);
   const w = [], p = [];
@@ -250,11 +260,15 @@ app.get('/api/orders', auth, wrap(async (req, res) => {
   if (req.query.q) { w.push('order_id LIKE ?'); p.push(likePrefix(req.query.q)); }
   if (req.query.from) { w.push('order_purchase_timestamp >= ?'); p.push(String(req.query.from) + ' 00:00:00'); }
   if (req.query.to) { w.push('order_purchase_timestamp <= ?'); p.push(String(req.query.to) + ' 23:59:59'); }
+  const where = w.length ? 'WHERE ' + w.join(' AND ') : '';
   const [rows] = await pool.execute(
-    `SELECT order_id, customer_id, order_status, order_purchase_timestamp FROM orders
-     ${w.length ? 'WHERE ' + w.join(' AND ') : ''} ORDER BY order_purchase_timestamp DESC, order_id LIMIT ${limit + 1} OFFSET ${offset}`,
+    `SELECT o.order_id, o.customer_id, o.order_status, o.order_purchase_timestamp
+     FROM (SELECT order_id FROM orders ${where}
+           ORDER BY order_purchase_timestamp DESC, order_id LIMIT ${limit + 1} OFFSET ${offset}) t
+     JOIN orders o ON o.order_id = t.order_id
+     ORDER BY o.order_purchase_timestamp DESC, o.order_id`,
     p);
-  res.json({ rows: rows.slice(0, limit), hasNext: rows.length > limit });
+  res.json({ rows: rows.slice(0, limit), hasNext: rows.length > limit, ...(await countIf(req, 'orders', where, p)) });
 }));
 
 app.get('/api/orders/:id', auth, wrap(async (req, res) => {

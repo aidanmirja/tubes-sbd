@@ -12,4 +12,5 @@ module.exports = mysql.createPool({
   queueLimit: 0,
   dateStrings: true,
   decimalNumbers: true,
+  allowPublicKeyRetrieval: true,
 });

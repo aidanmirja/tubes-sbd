@@ -332,20 +332,48 @@ const btn = (label, fn, cls) => el('button', label, { class: 'act ' + (cls || ''
 // Daftar berpaginasi (dipakai Pesanan, Pelanggan, Produk)
 function makeList(cfg) {
   const mount = $(cfg.mount); let page = 1;
+  const fetchPage = (p, extra) => api(cfg.path + '?' + new URLSearchParams({ ...cfg.params(), page: p, limit: 15, ...(extra || {}) }));
+  // Cari halaman terakhir. Minta "total" ke API (count=1) lalu hitung langsung;
+  // kalau server lama tidak mengirimnya, cari dengan pencarian biner memakai hasNext.
+  async function findLast() {
+    let d = await fetchPage(1, { count: 1 });
+    if (d.total !== undefined) return Math.max(1, Math.ceil(d.total / 15));
+    if (!d.hasNext) return 1;
+    let lo = 1, hi = 2;
+    for (;;) {
+      d = await fetchPage(hi);
+      if (!d.rows.length) break;
+      if (!d.hasNext) return hi;
+      lo = hi; hi *= 2;
+    }
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      d = await fetchPage(mid);
+      if (!d.rows.length) hi = mid; else if (!d.hasNext) return mid; else lo = mid;
+    }
+    return lo;
+  }
   async function load() {
     mount.classList.add('loading');
     try {
-      const q = new URLSearchParams({ ...cfg.params(), page, limit: 15 });
-      const d = await api(cfg.path + '?' + q);
+      const d = await fetchPage(page);
       mount.replaceChildren();
       if (!d.rows.length) mount.append(emptyBox('Tidak ada data yang cocok dengan filter ini.'));
       else mount.append(buildTable(cfg.cols, d.rows, cfg.actions));
-      const prev = el('button', 'Sebelumnya', { class: 'btn secondary sm', type: 'button' }), next = el('button', 'Berikutnya', { class: 'btn secondary sm', type: 'button' });
-      prev.disabled = page <= 1; next.disabled = !d.hasNext;
-      prev.onclick = () => { page--; load(); }; next.onclick = () => { page++; load(); };
+      const mk = (label) => el('button', label, { class: 'btn secondary sm', type: 'button' });
+      const first = mk('Pertama'), prev = mk('Sebelumnya'), next = mk('Berikutnya'), last = mk('Terakhir');
+      first.disabled = prev.disabled = page <= 1; next.disabled = last.disabled = !d.hasNext;
+      first.onclick = () => { page = 1; load(); };
+      prev.onclick = () => { page--; load(); };
+      next.onclick = () => { page++; load(); };
+      last.onclick = async () => {
+        last.disabled = true; last.textContent = 'Mencari…'; mount.classList.add('loading');
+        try { page = await findLast(); } catch (e) { toast(e.message, 'err'); }
+        load();
+      };
       const pager = el('div', null, { class: 'pager' });
-      pager.append(el('span', 'Halaman ' + page + (d.rows.length ? ' · ' + d.rows.length + ' baris' : '')));
-      const g = el('div', null, { class: 'group' }); g.append(prev, next); pager.append(g); mount.append(pager);
+      pager.append(el('span', 'Halaman ' + nf.format(page) + (d.rows.length ? ' · ' + d.rows.length + ' baris' : '')));
+      const g = el('div', null, { class: 'group' }); g.append(first, prev, next, last); pager.append(g); mount.append(pager);
     } catch (e) { toast(e.message, 'err'); } finally { mount.classList.remove('loading'); }
   }
   return { load, reset() { page = 1; return load(); } };
