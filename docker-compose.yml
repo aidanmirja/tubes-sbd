@@ -1,0 +1,15 @@
+# Menjalankan backend + frontend. MySQL (olist_sbd, 1 juta baris) tetap berjalan di mesin host (mis. Laragon).
+# Pada Docker Desktop (Windows/Mac), host dijangkau lewat host.docker.internal.
+# Akun DB harus diizinkan dari host Docker: ganti 'app_user'@'localhost' menjadi 'app_user'@'%' di sql/01_app_user.sql.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: ./backend/.env
+    environment:
+      DB_HOST: host.docker.internal
+    ports:
+      - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
