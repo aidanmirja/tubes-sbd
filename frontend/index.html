@@ -4,140 +4,163 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Olist SBD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+  /* Netral hangat + tinta hitam + satu aksen lime. Satu keluarga font (Geist). Datar: garis tipis, tanpa bayangan, tanpa gradien. */
   :root{
-    --bg:#f5f6fa; --surface:#ffffff; --surface-2:#f9fafc; --text:#1c2333; --muted:#667085; --line:#e6e8ef;
-    --primary:#4f46e5; --primary-h:#4338ca; --primary-soft:#eef0ff;
-    --ok:#12805c; --ok-soft:#e3f6ee; --warn:#b45309; --warn-soft:#fff3dc;
-    --err:#c0262d; --err-soft:#fde8e9; --info:#1d62c9; --info-soft:#e6f0ff;
-    --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.05);
-    --radius:14px;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0f1220; --surface:#181c2e; --surface-2:#1d2236; --text:#e8eaf3; --muted:#9aa3b8; --line:#2a2f45;
-      --primary:#6366f1; --primary-h:#7c7ff5; --primary-soft:#23274a;
-      --ok:#4ade9f; --ok-soft:#143327; --warn:#fbbf5a; --warn-soft:#3a2d12;
-      --err:#ff8087; --err-soft:#3d1a1e; --info:#7db4ff; --info-soft:#17284a;
-      --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25);
-    }
+    --bg:#f3f3f0; --card:#fff; --ink:#111110; --ink-2:#3b3b37; --muted:#74746d; --line:#e6e6e0; --line-2:#d3d3cb; --hover:#f7f7f4;
+    --accent:#d9ff43;
+    --ok:#127a4b; --ok-bg:#e2f4ea; --info:#1f5fd1; --info-bg:#e6eefc; --warn:#9a5b00; --warn-bg:#fcefd2; --err:#c0341f; --err-bg:#fbe6e1; --idle:#74746d; --idle-bg:#ebebe6;
+    --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:"Geist Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
   }
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 var(--sans);-webkit-font-smoothing:antialiased;font-feature-settings:"ss01","tnum" 0}
   [hidden]{display:none!important}
-  h1,h2,h3,h4{margin:0;line-height:1.25}
+  h1,h2,h3,h4{margin:0;font-family:var(--sans);font-weight:600;letter-spacing:-.025em}
   .muted{color:var(--muted)}
-
-  /* ---------- tombol & input ---------- */
   button{font:inherit;cursor:pointer}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border:1px solid transparent;border-radius:10px;
-       background:var(--primary);color:#fff;font-weight:600;transition:background .15s,transform .05s,box-shadow .15s}
-  .btn:hover{background:var(--primary-h)} .btn:active{transform:translateY(1px)}
-  .btn:focus-visible,.tab-btn:focus-visible,.idchip:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 40%,transparent);outline-offset:2px}
-  .btn.secondary{background:var(--surface);color:var(--text);border-color:var(--line)}
-  .btn.secondary:hover{background:var(--surface-2)}
-  .btn.ghost{background:transparent;color:var(--primary)} .btn.ghost:hover{background:var(--primary-soft)}
-  .btn.danger{background:var(--err-soft);color:var(--err)} .btn.danger:hover{filter:brightness(.97)}
-  .btn.sm{min-height:32px;padding:0 12px;font-size:13px;border-radius:8px}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
+  svg{flex:none}
+
+  /* ---------- kontrol ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 18px;border:1px solid var(--ink);border-radius:10px;background:var(--ink);color:#fff;font-weight:500;transition:background .12s,border-color .12s}
+  .btn:hover{background:#2c2c29;border-color:#2c2c29}
+  .btn.secondary{background:var(--card);color:var(--ink);border-color:var(--line-2)} .btn.secondary:hover{background:var(--hover);border-color:var(--ink-2)}
+  .btn.danger{background:var(--err);border-color:var(--err)} .btn.danger:hover{filter:brightness(.92)}
+  .btn.sm{min-height:34px;padding:0 13px;font-size:13.5px;border-radius:9px}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .act{border:0;background:none;color:var(--ink);font-weight:500;font-size:13.5px;padding:8px 9px;min-height:34px;border-radius:7px}
+  .act:hover{background:var(--idle-bg)} .act.danger{color:var(--err)} .act.danger:hover{background:var(--err-bg)}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .field{display:flex;flex-direction:column;gap:6px;min-width:0}
-  .field label{font-size:13px;font-weight:600;color:var(--muted)}
-  input,select{font:inherit;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);width:100%;transition:border-color .15s,box-shadow .15s}
-  input::placeholder{color:#98a2b3}
-  input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 18%,transparent)}
+  .field label{font-size:12.5px;font-weight:500;color:var(--muted)}
+  input,select{font:inherit;min-height:40px;padding:0 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--card);color:var(--ink);width:100%;transition:border-color .12s}
+  input::placeholder{color:#a5a59c}
+  input:hover,select:hover{border-color:#b9b9af}
+  input:focus,select:focus{outline:2px solid var(--ink);outline-offset:-1px;border-color:var(--ink)}
 
-  /* ---------- login ---------- */
-  .auth{min-height:100vh;display:grid;place-items:center;padding:20px;
-        background:radial-gradient(900px 400px at 20% -10%,var(--primary-soft),transparent),radial-gradient(700px 400px at 100% 100%,var(--info-soft),transparent),var(--bg)}
-  .auth-card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:32px;box-shadow:var(--shadow)}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
-  .logo{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(135deg,#6366f1,#4338ca)}
-  .auth-card h1{font-size:24px;margin:22px 0 4px} .auth-card form{display:grid;gap:14px;margin-top:20px}
-  .auth-card .btn{width:100%;min-height:44px}
-  .form-error{min-height:20px;color:var(--err);font-size:14px}
+  /* ---------- masuk ---------- */
+  .auth{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
+  .auth-side{background:var(--ink);color:#c9c9c1;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between}
+  .auth-side h1{font-size:clamp(36px,4.6vw,64px);line-height:1;color:#fff;max-width:10em;letter-spacing:-.04em;font-weight:600}
+  .auth-side h1 em{font-style:normal;color:var(--accent)}
+  .auth-side p{margin:0;max-width:26em;color:#9a9a92}
+  .auth-side .mono{font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:#8d8d85;display:flex;align-items:center;gap:10px}
+  .auth-side .mono i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .auth-main{display:grid;place-items:center;padding:32px}
+  .auth-main form{width:100%;max-width:340px;display:grid;gap:16px}
+  .auth-main h2{font-size:28px}
+  .form-error{min-height:20px;color:var(--err);font-size:13.5px;margin-top:-4px}
+  .auth-main .btn{min-height:44px}
 
-  /* ---------- layout aplikasi ---------- */
-  .topbar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  .topbar-in{max-width:1120px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-  .tabs{display:flex;gap:4px;flex:1;overflow-x:auto;padding:2px}
-  .tab-btn{border:0;background:transparent;color:var(--muted);padding:8px 14px;min-height:40px;border-radius:10px;font-weight:600;white-space:nowrap}
-  .tab-btn:hover{background:var(--surface-2);color:var(--text)}
-  .tab-btn.active{background:var(--primary-soft);color:var(--primary)}
-  .user{display:flex;align-items:center;gap:10px}
-  .avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary);font-weight:700;text-transform:uppercase}
-  .who{line-height:1.2;font-size:13px} .who b{display:block;font-size:14px}
-  main{max-width:1120px;margin:24px auto;padding:0 20px 48px}
-  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-  .page-head h2{font-size:22px} .page-head p{margin:2px 0 0}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
-  .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;padding:16px;align-items:end}
-  .filters .btn{justify-self:start;min-width:120px}
-  .tablewrap{overflow-x:auto;margin-top:16px}
-  .card .tablewrap{margin-top:0}
+  /* ---------- kerangka ---------- */
+  .shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+  .side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:28px;padding:22px 14px 18px;border-right:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;padding:0 10px;font:600 18px var(--sans);letter-spacing:-.03em}
+  .brand::before{content:"";width:24px;height:24px;border-radius:8px;background:var(--ink);background-image:radial-gradient(circle at 50% 50%,var(--accent) 0 4.5px,transparent 5px)}
+  .brand small{font:500 11px var(--mono);color:var(--muted);letter-spacing:.02em;padding:2px 6px;border:1px solid var(--line-2);border-radius:6px}
+  .tabs{display:flex;flex-direction:column;gap:2px;flex:1}
+  .tab-btn{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;border-radius:10px;padding:9px 10px;color:var(--ink-2);font-weight:500;text-align:left;white-space:nowrap;transition:background .12s}
+  .tab-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--muted)}
+  .tab-btn:hover{background:var(--idle-bg)}
+  .tab-btn.active{background:var(--ink);color:#fff} .tab-btn.active svg{color:var(--accent)}
+  .user{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 10px 0;border-top:1px solid var(--line);font-size:13px}
+  .user b{font-weight:600;display:block;line-height:1.25} .user span{font:12px var(--mono);color:var(--muted)}
+  main{width:100%;max-width:1200px;margin:0 auto;padding:36px 40px 72px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .page-head h2{font-size:30px;line-height:1.1} .page-head p{margin:8px 0 0;max-width:44em;font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+  .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;padding:16px 18px;align-items:end;border-bottom:1px solid var(--line)}
+  .filters .btn{justify-self:start;min-width:100px}
+
+  .tablewrap{overflow-x:auto}
   table{width:100%;border-collapse:collapse;font-size:14px}
-  th{position:sticky;top:0;text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--surface-2);padding:11px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
-  td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
-  tbody tr:last-child td{border-bottom:0} tbody tr:hover td{background:var(--surface-2)}
-  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums} td.actions{text-align:right;white-space:nowrap}
-  td.actions .btn{margin-left:6px}
-  .empty{padding:48px 16px;text-align:center;color:var(--muted)}
-  .loading{opacity:.55;pointer-events:none;transition:opacity .15s}
-  .pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
-  .pager .group{display:flex;gap:8px;align-items:center}
+  th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:500;padding:11px 18px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:11px 18px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0} tbody tr:hover td{background:var(--hover)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums} td.actions{text-align:right;white-space:nowrap;padding-right:10px}
+  .empty{padding:56px 16px;text-align:center;color:var(--muted)}
+  .loading{opacity:.5;pointer-events:none}
+  .pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  .pager .group{display:flex;gap:8px}
 
-  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
-  .b-ok{background:var(--ok-soft);color:var(--ok)} .b-info{background:var(--info-soft);color:var(--info)}
-  .b-warn{background:var(--warn-soft);color:var(--warn)} .b-err{background:var(--err-soft);color:var(--err)} .b-def{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
-  .idchip{border:0;background:var(--surface-2);color:var(--muted);font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:4px 8px;border-radius:6px}
-  .idchip:hover{background:var(--primary-soft);color:var(--primary)}
+  .id{border:0;background:var(--idle-bg);padding:3px 8px;border-radius:6px;font:12px var(--mono);color:var(--ink-2);transition:background .12s,color .12s}
+  .id:hover{background:var(--ink);color:#fff}
+  .st{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;padding:3px 10px 3px 9px;border-radius:99px;background:var(--idle-bg);color:var(--ink-2)}
+  .st i{width:6px;height:6px;border-radius:50%;background:var(--idle);flex:none}
+  .st.ok{background:var(--ok-bg);color:var(--ok)} .st.ok i{background:var(--ok)}
+  .st.info{background:var(--info-bg);color:var(--info)} .st.info i{background:var(--info)}
+  .st.warn{background:var(--warn-bg);color:var(--warn)} .st.warn i{background:var(--warn)}
+  .st.err{background:var(--err-bg);color:var(--err)} .st.err i{background:var(--err)}
+  .code{font:12.5px var(--mono);background:var(--idle-bg);padding:2px 7px;border-radius:6px}
 
   /* ---------- checkout ---------- */
-  .grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start}
-  .pad{padding:20px} .stack{display:grid;gap:14px}
-  .line{display:grid;grid-template-columns:1fr 90px 40px;gap:8px;align-items:end}
-  .success{background:var(--ok-soft);color:var(--ok);border-radius:12px;padding:16px}
-  .success b{font-size:22px;display:block;margin:4px 0}
+  .grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+  .pad{padding:22px} .stack{display:grid;gap:16px}
+  .pad h3{font-size:16px}
+  .line{display:grid;grid-template-columns:1fr 92px 42px;gap:8px;align-items:end}
+  .result{border-radius:10px;padding:16px 18px;margin-top:12px} .result.ok{background:var(--ok-bg);color:#0c5a37} .result.err{background:var(--err-bg);color:#7d2a21}
+  .result b{display:block;font:600 34px var(--sans);letter-spacing:-.03em;margin:2px 0 6px;font-variant-numeric:tabular-nums}
+  .placeholder{margin-top:12px;border:1px dashed var(--line-2);border-radius:10px;padding:28px 16px;text-align:center;color:var(--muted)}
 
   /* ---------- laporan ---------- */
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
-  .stat{padding:18px 20px} .stat span{font-size:13px;color:var(--muted);font-weight:600} .stat b{display:block;font-size:26px;margin-top:4px;letter-spacing:-.01em}
-  .bars{display:flex;align-items:flex-end;gap:10px;height:200px;padding:20px 20px 0}
-  .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
-  .bar i{display:block;width:100%;max-width:44px;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#818cf8,var(--primary));min-height:3px;transition:height .4s}
-  .bar small{color:var(--muted);font-size:11px;margin:8px 0 12px;white-space:nowrap}
-  .section-title{padding:16px 20px 0;font-size:16px}
+  .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+  .summary>div{padding:20px 22px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  .summary span{font-size:13px;color:var(--muted);font-weight:500}
+  .summary b{display:block;font:600 34px/1.1 var(--sans);letter-spacing:-.035em;margin-top:14px;font-variant-numeric:tabular-nums}
+  .summary>div:first-child{background:var(--ink);border-color:var(--ink)} .summary>div:first-child span{color:#a2a29a} .summary>div:first-child b{color:var(--accent)}
+  .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:20px 22px 0} .sec-head h3{font-size:16px} .sec-head small{font:12px var(--mono);color:var(--muted)}
+  .bars{display:flex;align-items:flex-end;gap:8px;height:200px;padding:18px 22px 0;margin-bottom:6px}
+  .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+  .bar i{display:block;width:100%;max-width:44px;background:var(--ink);border-radius:6px 6px 2px 2px;min-height:2px;transition:opacity .12s}
+  .bar i.peak{background:var(--accent);outline:1px solid var(--ink);outline-offset:-1px}
+  .bars:hover .bar:hover i{opacity:1} .bars:hover .bar:not(:hover) i{opacity:.55}
+  .bar small{font:11.5px var(--mono);color:var(--muted);margin:8px 0 10px}
+  .gap{margin-bottom:16px}
 
-  /* ---------- dialog & toast ---------- */
-  dialog.modal{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 32px));background:var(--surface);color:var(--text);box-shadow:0 24px 60px rgba(0,0,0,.3)}
-  dialog.modal::backdrop{background:rgba(15,18,32,.5);backdrop-filter:blur(3px)}
-  .m-head{padding:20px 24px 0;display:flex;justify-content:space-between;align-items:center;gap:12px} .m-head h3{font-size:18px}
-  .m-body{padding:16px 24px;display:grid;gap:14px;max-height:65vh;overflow:auto}
-  .m-foot{padding:14px 24px 20px;display:flex;justify-content:flex-end;gap:8px}
-  .kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:14px} .kv dt{color:var(--muted)} .kv dd{margin:0;word-break:break-all}
-  #toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:50}
-  .toast{padding:12px 16px;border-radius:12px;background:var(--text);color:var(--bg);font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:in .2s ease;max-width:360px}
-  .toast.err{background:var(--err);color:#fff} .toast.ok{background:var(--ok);color:#fff}
-  .toast.out{opacity:0;transform:translateY(6px);transition:.3s}
-  @keyframes in{from{opacity:0;transform:translateY(8px)}}
+  /* ---------- dialog & notifikasi ---------- */
+  dialog.modal{border:1px solid var(--line-2);border-radius:18px;padding:0;width:min(560px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
+  dialog.modal::backdrop{background:rgba(17,17,16,.42)}
+  .m-head{padding:20px 24px 0;display:flex;justify-content:space-between;align-items:center} .m-head h3{font-size:20px}
+  .m-body{padding:16px 24px;display:grid;gap:14px;max-height:64vh;overflow:auto} .m-body h4{font:500 12.5px var(--sans);color:var(--muted);margin-top:6px;letter-spacing:0}
+  .m-foot{padding:12px 24px 22px;display:flex;justify-content:flex-end;gap:8px}
+  .kv{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:13.5px;margin:0} .kv dt{color:var(--muted)} .kv dd{margin:0;word-break:break-all}
+  #toasts{position:fixed;left:20px;bottom:20px;display:grid;gap:8px;z-index:50}
+  .toast{padding:11px 16px;border-radius:10px;background:var(--ink);color:#fff;font-size:13.5px;max-width:380px;transition:opacity .3s}
+  .toast.ok{background:var(--accent);color:var(--ink);font-weight:500} .toast.err{background:var(--err);color:#fff} .toast.out{opacity:0}
 
-  @media (max-width:760px){
-    .grid2{grid-template-columns:1fr} .topbar-in{padding:10px 14px} main{padding:0 14px 40px;margin-top:16px}
-    .tabs{order:3;flex-basis:100%} .brand{flex:1} .who{display:none} .kv{grid-template-columns:1fr} .pager{flex-direction:column;align-items:stretch}
-    .pager .group{justify-content:space-between}
+  @media (max-width:860px){
+    .auth{grid-template-columns:1fr} .auth-side{padding:28px 24px;gap:40px}
+    .shell{grid-template-columns:1fr}
+    .side{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 12px;padding:10px 14px 0;background:var(--bg);border-right:0;border-bottom:1px solid var(--line)}
+    .brand{padding:0;min-height:44px} .user{margin-left:auto;border-top:0;padding:0;min-height:44px}
+    .tabs{order:3;flex:1 0 100%;flex-direction:row;gap:4px;overflow-x:auto;padding-bottom:8px}
+    .tab-btn{width:auto;padding:8px 12px}
+    main{padding:24px 16px 48px}
+    .grid2{grid-template-columns:1fr} .summary{grid-template-columns:1fr}
+    .kv{grid-template-columns:1fr} .pager{flex-direction:column;align-items:stretch} .pager .group{justify-content:space-between} .page-head h2{font-size:26px}
+    .user div{display:none}
   }
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
-<!-- ============ LOGIN ============ -->
+<!-- ============ MASUK ============ -->
 <section id="login" class="auth">
-  <div class="auth-card">
-    <div class="brand"><span class="logo">O</span> Olist SBD</div>
-    <h1>Selamat datang</h1>
-    <p class="muted" style="margin:0">Masuk untuk mengelola pesanan, pelanggan, dan laporan.</p>
+  <div class="auth-side">
+    <span class="mono"><i></i>Tugas Besar · Sistem Basis Data</span>
+    <div>
+      <h1>Satu MySQL, lebih dari <em>sejuta pesanan.</em></h1>
+      <p style="margin-top:20px">Konsol untuk mencari, mengubah, dan melaporkan data Olist.</p>
+    </div>
+    <span class="mono">olist_sbd · MySQL 8 · InnoDB</span>
+  </div>
+  <div class="auth-main">
     <form id="loginForm">
+      <h2>Masuk</h2>
       <div class="field"><label for="u">Username</label><input id="u" autocomplete="username" required autofocus></div>
       <div class="field"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required></div>
       <div id="loginMsg" class="form-error" role="alert"></div>
@@ -147,31 +170,29 @@
 </section>
 
 <!-- ============ APLIKASI ============ -->
-<div id="app" hidden>
-  <header class="topbar"><div class="topbar-in">
-    <div class="brand"><span class="logo">O</span><span>Olist SBD</span></div>
+<div id="app" class="shell" hidden>
+  <aside class="side">
+    <div class="brand">Olist<small>sbd</small></div>
     <nav class="tabs" aria-label="Menu utama">
-      <button class="tab-btn" data-tab="orders">Pesanan</button>
-      <button class="tab-btn" data-tab="customers">Pelanggan</button>
-      <button class="tab-btn" data-tab="products">Produk</button>
-      <button class="tab-btn" data-tab="checkout" data-roles="admin,operator">Checkout</button>
-      <button class="tab-btn" data-tab="reports">Laporan</button>
+      <button class="tab-btn" data-tab="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Pesanan</button>
+      <button class="tab-btn" data-tab="customers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 010 5.6M18 14.4c1.8.8 3 2.6 3 5.6"/></svg>Pelanggan</button>
+      <button class="tab-btn" data-tab="products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/></svg>Produk</button>
+      <button class="tab-btn" data-tab="checkout" data-roles="admin,operator"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg>Checkout</button>
+      <button class="tab-btn" data-tab="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>Laporan</button>
     </nav>
     <div class="user">
-      <span class="avatar" id="avatar"></span>
-      <div class="who"><b id="whoName"></b><span id="whoRole" class="muted"></span></div>
+      <div><b id="whoName"></b><span id="whoRole"></span></div>
       <button class="btn secondary sm" id="btnLogout">Keluar</button>
     </div>
-  </div></header>
+  </aside>
 
   <main>
-    <!-- Pesanan -->
     <section id="tab-orders" class="tab" hidden>
-      <div class="page-head"><div><h2>Pesanan</h2><p class="muted">Cari dan filter dari lebih dari 1 juta pesanan.</p></div></div>
+      <div class="page-head"><div><h2>Pesanan</h2><p class="muted">Pencarian pada tabel <span class="code">orders</span> yang berisi lebih dari 1 juta baris, 15 baris per halaman.</p></div></div>
       <div class="card">
         <form class="filters" id="oFilter">
           <div class="field"><label for="oStatus">Status</label>
-            <select id="oStatus"><option value="">Semua status</option><option>delivered</option><option>shipped</option><option>processing</option><option>invoiced</option><option>approved</option><option>created</option><option>unavailable</option><option>canceled</option></select></div>
+            <select id="oStatus"><option value="">Semua</option><option>delivered</option><option>shipped</option><option>processing</option><option>invoiced</option><option>approved</option><option>created</option><option>unavailable</option><option>canceled</option></select></div>
           <div class="field"><label for="oQ">Awalan ID pesanan</label><input id="oQ" placeholder="mis. 00010242"></div>
           <div class="field"><label for="oCust">ID pelanggan</label><input id="oCust" placeholder="32 karakter"></div>
           <div class="field"><label for="oFrom">Dari tanggal</label><input id="oFrom" type="date"></div>
@@ -182,10 +203,9 @@
       </div>
     </section>
 
-    <!-- Pelanggan -->
     <section id="tab-customers" class="tab" hidden>
-      <div class="page-head"><div><h2>Pelanggan</h2><p class="muted">Data pelanggan. Nomor telepon disimpan terenkripsi.</p></div>
-        <button class="btn" id="cNew" data-roles="admin,operator">+ Tambah pelanggan</button></div>
+      <div class="page-head"><div><h2>Pelanggan</h2><p class="muted">Nomor telepon disimpan terenkripsi AES-256; hanya admin yang bisa melihat isinya.</p></div>
+        <button class="btn" id="cNew" data-roles="admin,operator">Tambah pelanggan</button></div>
       <div class="card">
         <form class="filters" id="cFilter">
           <div class="field"><label for="cQ">Awalan kota</label><input id="cQ" placeholder="mis. sao"></div>
@@ -196,10 +216,9 @@
       </div>
     </section>
 
-    <!-- Produk -->
     <section id="tab-products" class="tab" hidden>
-      <div class="page-head"><div><h2>Produk</h2><p class="muted">Kelola katalog dan stok.</p></div>
-        <button class="btn" id="pNew" data-roles="admin,operator">+ Tambah produk</button></div>
+      <div class="page-head"><div><h2>Produk</h2><p class="muted">Katalog dan stok. Stok dikurangi otomatis saat checkout.</p></div>
+        <button class="btn" id="pNew" data-roles="admin,operator">Tambah produk</button></div>
       <div class="card">
         <form class="filters" id="pFilter">
           <div class="field"><label for="pQ">Awalan kategori</label><input id="pQ" placeholder="mis. cama"></div>
@@ -209,32 +228,30 @@
       </div>
     </section>
 
-    <!-- Checkout -->
     <section id="tab-checkout" class="tab" hidden>
-      <div class="page-head"><div><h2>Checkout</h2><p class="muted">Satu transaksi mengubah pesanan, item, pembayaran, stok, dan log audit.</p></div></div>
+      <div class="page-head"><div><h2>Checkout</h2><p class="muted">Satu transaksi mengubah lima tabel: pesanan, item, pembayaran, stok, dan log audit. Gagal sebagian berarti dibatalkan seluruhnya.</p></div></div>
       <div class="grid2">
         <form class="card pad stack" id="kForm">
-          <div class="field"><label for="kCust">ID pelanggan</label><input id="kCust" placeholder="32 karakter (klik ID di tabel Pelanggan untuk menyalin)" required></div>
+          <div class="field"><label for="kCust">ID pelanggan</label><input id="kCust" placeholder="Klik ID di tab Pelanggan untuk menyalin" required></div>
           <div class="stack" id="kLines"></div>
-          <button class="btn ghost" type="button" id="kAdd">+ Tambah baris produk</button>
+          <div><button class="btn secondary sm" type="button" id="kAdd">Tambah baris produk</button></div>
           <div class="field"><label for="kPay">Metode pembayaran</label>
             <select id="kPay"><option value="credit_card">Kartu kredit</option><option value="debit_card">Kartu debit</option><option value="boleto">Boleto</option><option value="voucher">Voucher</option></select></div>
-          <button class="btn" type="submit" id="kGo">Proses pembayaran</button>
+          <button class="btn" type="submit" id="kGo" style="min-height:44px">Proses pembayaran</button>
         </form>
-        <div class="card pad" id="kResult"><h3>Hasil</h3><p class="muted">Hasil transaksi akan tampil di sini.</p></div>
+        <div class="card pad" id="kResult"><h3>Hasil</h3><div class="placeholder">Belum ada transaksi.</div></div>
       </div>
     </section>
 
-    <!-- Laporan -->
     <section id="tab-reports" class="tab" hidden>
-      <div class="page-head"><div><h2>Laporan</h2><p class="muted">Ringkasan pesanan dan pendapatan.</p></div>
-        <form id="rForm" style="display:flex;gap:8px;align-items:end">
-          <div class="field"><label for="rYear">Tahun</label><input id="rYear" value="2017" inputmode="numeric" maxlength="4" style="width:110px"></div>
+      <div class="page-head"><div><h2>Laporan</h2><p class="muted">Agregasi pesanan dan pembayaran per tahun.</p></div>
+        <form id="rForm" style="display:flex;gap:10px;align-items:end">
+          <div class="field"><label for="rYear">Tahun</label><input id="rYear" value="2017" inputmode="numeric" maxlength="4" style="width:100px"></div>
           <button class="btn" type="submit">Tampilkan</button>
         </form></div>
-      <div class="stats" id="rStats"></div>
-      <div class="card" style="margin-bottom:16px"><h3 class="section-title">Pendapatan per bulan</h3><div id="rBars"></div></div>
-      <div class="card"><h3 class="section-title">10 produk teratas</h3><div id="rTop"></div></div>
+      <div class="summary" id="rStats"></div>
+      <div class="card gap"><div class="sec-head"><h3>Pendapatan per bulan</h3><small id="rPeak"></small></div><div id="rBars"></div></div>
+      <div class="card"><div class="sec-head"><h3>Sepuluh produk teratas</h3></div><div id="rTop"></div></div>
     </section>
   </main>
 </div>
@@ -275,13 +292,16 @@ async function api(path, opt = {}) {
 // ---------- komponen kecil ----------
 function idChip(v) {
   if (!v) return '';
-  const b = el('button', v.slice(0, 8) + '…', { class: 'idchip', type: 'button', title: v + ' (klik untuk menyalin)' });
-  b.onclick = () => navigator.clipboard.writeText(v).then(() => toast('ID disalin ke clipboard'), () => toast('Gagal menyalin', 'err'));
+  const b = el('button', v.slice(0, 8) + '…', { class: 'id', type: 'button', title: v + ' (klik untuk menyalin)' });
+  b.onclick = () => navigator.clipboard.writeText(v).then(() => toast('ID disalin'), () => toast('Gagal menyalin', 'err'));
   return b;
 }
 function statusBadge(s) {
-  const map = { delivered: 'b-ok', shipped: 'b-info', processing: 'b-warn', invoiced: 'b-warn', approved: 'b-warn', created: 'b-def', unavailable: 'b-err', canceled: 'b-err' };
-  return el('span', s, { class: 'badge ' + (map[s] || 'b-def') });
+  const map = { delivered: 'ok', shipped: 'info', processing: 'warn', invoiced: 'warn', approved: 'warn', created: '', unavailable: 'err', canceled: 'err' };
+  const w = el('span', null, { class: 'st ' + (map[s] || '') }); w.append(el('i'), document.createTextNode(s)); return w;
+}
+function stockCell(n) {
+  const w = el('span', null, { class: 'st ' + (n === 0 ? 'err' : n < 10 ? 'warn' : 'ok') }); w.append(el('i'), document.createTextNode(String(n))); return w;
 }
 const money = (v) => (v === null || v === undefined ? '' : nf.format(v));
 const shortDate = (v) => (v ? String(v).slice(0, 16) : '');
@@ -289,7 +309,7 @@ const shortDate = (v) => (v ? String(v).slice(0, 16) : '');
 function buildTable(cols, rows, actions) {
   const wrap = el('div', null, { class: 'tablewrap' }), t = el('table'), thead = el('thead'), hr = el('tr');
   cols.forEach((c) => hr.append(el('th', c.label, { class: c.num ? 'num' : '' })));
-  if (actions) hr.append(el('th', '', { class: 'num' }));
+  if (actions) hr.append(el('th', ''));
   thead.append(hr); t.append(thead);
   const tb = el('tbody');
   rows.forEach((row) => {
@@ -306,7 +326,7 @@ function buildTable(cols, rows, actions) {
   t.append(tb); wrap.append(t); return wrap;
 }
 function emptyBox(text) { return el('div', text, { class: 'empty' }); }
-const btn = (label, fn, cls) => el('button', label, { class: 'btn sm ' + (cls || 'secondary'), type: 'button', onclick: fn });
+const btn = (label, fn, cls) => el('button', label, { class: 'act ' + (cls || ''), type: 'button', onclick: fn });
 
 // Daftar berpaginasi (dipakai Pesanan, Pelanggan, Produk)
 function makeList(cfg) {
@@ -317,9 +337,9 @@ function makeList(cfg) {
       const q = new URLSearchParams({ ...cfg.params(), page, limit: 15 });
       const d = await api(cfg.path + '?' + q);
       mount.replaceChildren();
-      if (!d.rows.length) mount.append(emptyBox('Tidak ada data yang cocok.'));
+      if (!d.rows.length) mount.append(emptyBox('Tidak ada data yang cocok dengan filter ini.'));
       else mount.append(buildTable(cfg.cols, d.rows, cfg.actions));
-      const prev = el('button', '← Sebelumnya', { class: 'btn secondary sm', type: 'button' }), next = el('button', 'Berikutnya →', { class: 'btn secondary sm', type: 'button' });
+      const prev = el('button', 'Sebelumnya', { class: 'btn secondary sm', type: 'button' }), next = el('button', 'Berikutnya', { class: 'btn secondary sm', type: 'button' });
       prev.disabled = page <= 1; next.disabled = !d.hasNext;
       prev.onclick = () => { page--; load(); }; next.onclick = () => { page++; load(); };
       const pager = el('div', null, { class: 'pager' });
@@ -334,7 +354,7 @@ function makeList(cfg) {
 function openDialog(title, bodyNodes, footNodes) {
   const d = el('dialog', null, { class: 'modal' });
   const head = el('div', null, { class: 'm-head' }); head.append(el('h3', title));
-  const x = el('button', '✕', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Tutup' }); x.onclick = () => d.close('cancel'); head.append(x);
+  const x = el('button', '×', { class: 'act', type: 'button', 'aria-label': 'Tutup', style: 'font-size:22px;line-height:1;color:var(--muted)' }); x.onclick = () => d.close('cancel'); head.append(x);
   const body = el('div', null, { class: 'm-body' }); bodyNodes.forEach((n) => body.append(n));
   const foot = el('div', null, { class: 'm-foot' }); (footNodes || []).forEach((n) => foot.append(n));
   d.append(head, body, foot); document.body.append(d);
@@ -343,7 +363,7 @@ function openDialog(title, bodyNodes, footNodes) {
 function formDialog(title, fields, submitLabel) {
   return new Promise((resolve) => {
     let vals = null;
-    const form = el('form', null, { method: 'dialog' });
+    const form = el('form', null, { method: 'dialog', style: 'display:grid;gap:14px' });
     const inputs = {};
     fields.forEach((f) => {
       const box = el('div', null, { class: 'field' }), id = 'f_' + f.key;
@@ -353,10 +373,9 @@ function formDialog(title, fields, submitLabel) {
       inp.value = f.value === undefined || f.value === null ? '' : f.value; inputs[f.key] = inp; box.append(inp);
       form.append(box);
     });
-    form.style.display = 'grid'; form.style.gap = '14px';
     const cancel = el('button', 'Batal', { class: 'btn secondary', type: 'button' });
     const ok = el('button', submitLabel || 'Simpan', { class: 'btn', type: 'submit', value: 'ok' });
-    const foot = el('div', null, { class: 'm-foot', style: 'padding:6px 0 0' }); foot.append(cancel, ok); form.append(foot);
+    const foot = el('div', null, { class: 'm-foot', style: 'padding:8px 0 0' }); foot.append(cancel, ok); form.append(foot);
     const d = openDialog(title, [form], []);
     cancel.onclick = () => d.close('cancel');
     form.onsubmit = () => { vals = Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value.trim()])); };
@@ -383,10 +402,7 @@ function kv(pairs) {
 function applyRole() { $$('[data-roles]').forEach((n) => { n.hidden = !n.dataset.roles.split(',').includes(role); }); }
 function showApp() {
   $('#login').hidden = !!token; $('#app').hidden = !token;
-  if (token) {
-    $('#whoName').textContent = username; $('#whoRole').textContent = role; $('#avatar').textContent = (username || '?')[0];
-    applyRole(); openTab('orders');
-  }
+  if (token) { $('#whoName').textContent = username; $('#whoRole').textContent = role; applyRole(); openTab('orders'); }
 }
 function logout() { token = role = username = null; sessionStorage.clear(); showApp(); }
 function openTab(name) {
@@ -425,7 +441,7 @@ const lists = {
     params: () => Object.fromEntries([['q', '#cQ'], ['state', '#cState']].map(([k, s]) => [k, $(s).value.trim()]).filter(([, v]) => v)),
     cols: [
       { label: 'ID', render: (r) => idChip(r.customer_id) }, { label: 'Kota', key: 'customer_city' },
-      { label: 'Negara bagian', render: (r) => el('span', r.customer_state, { class: 'badge b-def' }) }, { label: 'Kode pos', key: 'customer_zip_code_prefix' },
+      { label: 'Negara bagian', render: (r) => el('span', r.customer_state, { class: 'code' }) }, { label: 'Kode pos', key: 'customer_zip_code_prefix' },
     ],
     actions: (r) => {
       const a = [btn('Detail', () => showCustomer(r.customer_id))];
@@ -439,8 +455,7 @@ const lists = {
     params: () => Object.fromEntries([['q', '#pQ']].map(([k, s]) => [k, $(s).value.trim()]).filter(([, v]) => v)),
     cols: [
       { label: 'ID', render: (r) => idChip(r.product_id) }, { label: 'Kategori', key: 'product_category_name' },
-      { label: 'Berat (g)', key: 'product_weight_g', num: true },
-      { label: 'Stok', num: true, render: (r) => el('span', String(r.stock_qty), { class: 'badge ' + (r.stock_qty === 0 ? 'b-err' : r.stock_qty < 10 ? 'b-warn' : 'b-ok') }) },
+      { label: 'Berat (g)', key: 'product_weight_g', num: true }, { label: 'Stok', render: (r) => stockCell(r.stock_qty) },
     ],
     actions: (r) => {
       const a = [];
@@ -520,7 +535,7 @@ function addLine() {
   const n = $$('.line', $('#kLines')).length + 1;
   a.append(el('label', 'ID produk ' + n), el('input', null, { class: 'kp', placeholder: '32 karakter', required: '' }));
   b.append(el('label', 'Jumlah'), el('input', null, { class: 'kq', type: 'number', min: 1, max: 100, value: 1 }));
-  const rm = el('button', '✕', { class: 'btn secondary', type: 'button', 'aria-label': 'Hapus baris', onclick: () => { if ($$('.line', $('#kLines')).length > 1) row.remove(); } });
+  const rm = el('button', '×', { class: 'btn secondary', type: 'button', 'aria-label': 'Hapus baris', style: 'padding:0;font-size:20px', onclick: () => { if ($$('.line', $('#kLines')).length > 1) row.remove(); } });
   row.append(a, b, rm); $('#kLines').append(row);
 }
 addLine(); $('#kAdd').onclick = addLine;
@@ -530,12 +545,11 @@ $('#kForm').onsubmit = async (e) => {
   $('#kGo').disabled = true;
   try {
     const d = await api('/checkout', { method: 'POST', body: { customer_id: $('#kCust').value.trim(), items, payment_type: $('#kPay').value } });
-    const box = el('div', null, { class: 'success' });
-    box.append(el('span', 'Transaksi berhasil'), el('b', nf.format(d.total)), el('span', d.jumlah_unit + ' unit · ID pesanan '), idChip(d.order_id));
+    const box = el('div', null, { class: 'result ok' });
+    box.append(el('span', 'Transaksi tersimpan'), el('b', nf.format(d.total)), el('span', d.jumlah_unit + ' unit · pesanan '), idChip(d.order_id));
     $('#kResult').replaceChildren(el('h3', 'Hasil'), box); toast('Checkout berhasil', 'ok');
   } catch (err) {
-    const box = el('div', err.message, { class: 'success', style: 'background:var(--err-soft);color:var(--err)' });
-    $('#kResult').replaceChildren(el('h3', 'Hasil'), box); toast('Checkout gagal', 'err');
+    $('#kResult').replaceChildren(el('h3', 'Hasil'), el('div', err.message, { class: 'result err' })); toast('Checkout gagal', 'err');
   } finally { $('#kGo').disabled = false; }
 };
 
@@ -544,15 +558,16 @@ async function loadReports() {
   try {
     const m = await api('/reports/monthly?year=' + encodeURIComponent($('#rYear').value));
     const totalOrder = m.rows.reduce((s, r) => s + r.jumlah_order, 0), totalRev = m.rows.reduce((s, r) => s + Number(r.pendapatan), 0);
-    const stat = (label, val) => { const c = el('div', null, { class: 'card stat' }); c.append(el('span', label), el('b', val)); return c; };
-    $('#rStats').replaceChildren(stat('Total pesanan ' + m.year, nf.format(totalOrder)), stat('Total pendapatan', nf.format(totalRev)), stat('Rata-rata per pesanan', totalOrder ? nf.format(totalRev / totalOrder) : '0'));
+    const cell = (label, val) => { const c = el('div'); c.append(el('span', label), el('b', val)); return c; };
+    $('#rStats').replaceChildren(cell('Pendapatan', nf.format(totalRev)), cell('Pesanan ' + m.year, nf.format(totalOrder)), cell('Rata-rata per pesanan', totalOrder ? nf.format(totalRev / totalOrder) : '0'));
     const bars = $('#rBars');
-    if (!m.rows.length) bars.replaceChildren(emptyBox('Tidak ada data untuk tahun ini.'));
+    if (!m.rows.length) { bars.replaceChildren(emptyBox('Tidak ada data untuk tahun ini.')); $('#rPeak').textContent = ''; }
     else {
-      const max = Math.max(...m.rows.map((r) => Number(r.pendapatan)), 1), wrap = el('div', null, { class: 'bars' });
+      const top = m.rows.reduce((a, r) => (Number(r.pendapatan) > Number(a.pendapatan) ? r : a)), max = Math.max(Number(top.pendapatan), 1), wrap = el('div', null, { class: 'bars' });
+      $('#rPeak').textContent = 'puncak ' + top.bulan + ' · ' + nf.format(top.pendapatan);
       m.rows.forEach((r) => {
         const b = el('div', null, { class: 'bar', title: r.bulan + ': ' + nf.format(r.pendapatan) });
-        b.append(el('i', null, { style: 'height:' + Math.max(2, (Number(r.pendapatan) / max) * 100) + '%' }), el('small', r.bulan.slice(5)));
+        b.append(el('i', null, { class: r === top ? 'peak' : '', style: 'height:' + Math.max(1, (Number(r.pendapatan) / max) * 100) + '%' }), el('small', r.bulan.slice(5)));
         wrap.append(b);
       });
       bars.replaceChildren(wrap, buildTable([{ label: 'Bulan', key: 'bulan' }, { label: 'Pesanan', num: true, render: (r) => nf.format(r.jumlah_order) }, { label: 'Pendapatan', num: true, render: (r) => nf.format(r.pendapatan) }], m.rows));
