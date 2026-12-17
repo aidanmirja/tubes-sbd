@@ -2,3 +2,7 @@ node_modules/
 .env
 *.log
 *.jtl
+# Backup database lokal
+/backup-olist/*.sql
+/backup-olist/*.bin
+/backup-olist/*.log

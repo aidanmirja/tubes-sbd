@@ -1,0 +1,6 @@
+# Dump 1 juta baris dan binlog tidak diunggah ke GitHub/LMS
+*.sql
+*.log
+mysql-bin.*
+binlog-archive/
+!.gitignore

@@ -1,0 +1,48 @@
+# The proper term is pseudo_replica_mode, but we use this compatibility alias
+# to make the statement usable on server versions 8.0.24 and older.
+/*!50530 SET @@SESSION.PSEUDO_SLAVE_MODE=1*/;
+/*!50003 SET @OLD_COMPLETION_TYPE=@@COMPLETION_TYPE,COMPLETION_TYPE=0*/;
+DELIMITER /*!*/;
+# at 157
+#261217  7:19:55 server id 1  end_log_pos 126 CRC32 0x7f072e05 	Start: binlog v 4, server v 8.0.30 created 261217  7:19:55 at startup
+# Warning: this binlog is either in use or was not closed properly.
+ROLLBACK/*!*/;
+# at 154018324
+#261217  7:57:22 server id 1  end_log_pos 154018403 CRC32 0x2e0f7e45 	Anonymous_GTID	last_committed=304	sequence_number=305	rbr_only=yes	original_committed_timestamp=1797469042672136	immediate_commit_timestamp=1797469042672136	transaction_length=349
+/*!50718 SET TRANSACTION ISOLATION LEVEL READ COMMITTED*//*!*/;
+# original_commit_timestamp=1797469042672136 (2026-12-17 07:57:22.672136 SE Asia Standard Time)
+# immediate_commit_timestamp=1797469042672136 (2026-12-17 07:57:22.672136 SE Asia Standard Time)
+/*!80001 SET @@session.original_commit_timestamp=1797469042672136*//*!*/;
+/*!80014 SET @@session.original_server_version=80030*//*!*/;
+/*!80014 SET @@session.immediate_server_version=80030*//*!*/;
+SET @@SESSION.GTID_NEXT= 'ANONYMOUS'/*!*/;
+# at 154018403
+#261217  7:57:22 server id 1  end_log_pos 154018493 CRC32 0x0dbdf42e 	Query	thread_id=48	exec_time=0	error_code=0
+SET TIMESTAMP=1797469042/*!*/;
+SET @@session.pseudo_thread_id=48/*!*/;
+SET @@session.foreign_key_checks=1, @@session.sql_auto_is_null=0, @@session.unique_checks=1, @@session.autocommit=1/*!*/;
+SET @@session.sql_mode=1168113696/*!*/;
+SET @@session.auto_increment_increment=1, @@session.auto_increment_offset=1/*!*/;
+/*!\C cp850 *//*!*/;
+SET @@session.character_set_client=4,@@session.collation_connection=4,@@session.collation_server=255/*!*/;
+SET @@session.lc_time_names=0/*!*/;
+SET @@session.collation_database=DEFAULT/*!*/;
+/*!80011 SET @@session.default_collation_for_utf8mb4=255*//*!*/;
+BEGIN
+/*!*/;
+# at 154018493
+#261217  7:57:22 server id 1  end_log_pos 154018571 CRC32 0x93911cce 	Table_map: `olist_recovery_test`.`pitr_demo` mapped to number 265
+# at 154018571
+#261217  7:57:22 server id 1  end_log_pos 154018642 CRC32 0x0a9ab7bc 	Delete_rows: table id 265 flags: STMT_END_F
+### DELETE FROM `olist_recovery_test`.`pitr_demo`
+### WHERE
+###   @1=1 /* INT meta=0 nullable=0 is_null=0 */
+###   @2='Data sebelum simulasi bencana' /* VARSTRING(400) meta=400 nullable=1 is_null=0 */
+# at 154018642
+#261217  7:57:22 server id 1  end_log_pos 154018673 CRC32 0x108014dd 	Xid = 1300
+COMMIT/*!*/;
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+DELIMITER ;
+# End of log file
+/*!50003 SET COMPLETION_TYPE=@OLD_COMPLETION_TYPE*/;
+/*!50530 SET @@SESSION.PSEUDO_SLAVE_MODE=0*/;
