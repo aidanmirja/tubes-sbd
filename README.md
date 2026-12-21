@@ -139,3 +139,91 @@ Pengujian REVOKE dilakukan menggunakan akun khusus `revoke_test` agar tidak meng
 ### Kesimpulan
 
 Perintah REVOKE berhasil mencabut hak SELECT akun `revoke_test` pada tabel `customers`. Pengujian membuktikan bahwa hak akses pengguna dapat dicabut sesuai kebutuhan keamanan database.
+## Backup dan Disaster Recovery (Tahap 5)
+
+Tahap ini menerapkan mekanisme backup dan pemulihan database MySQL menggunakan `mysqldump` dan Binary Log.
+
+### 1. Full Backup
+
+Full backup dilakukan menggunakan `mysqldump` dengan opsi:
+- `--single-transaction` untuk membuat backup konsisten pada tabel InnoDB.
+- `--routines` untuk menyertakan stored procedure dan function.
+- `--triggers` untuk menyertakan trigger.
+- `--events` untuk menyertakan event scheduler.
+
+File backup disimpan dalam folder `backup-olist`.
+
+### 2. Restore Database
+
+Restore dilakukan dengan mengimpor file SQL hasil backup ke database pengujian.
+
+Hasil pengujian:
+- Jumlah data tabel `orders`: 1.093.851 baris.
+- Checksum tabel `orders`: 4250017735.
+- Durasi restore baseline: 61,42 detik.
+- Durasi pembuatan dump: 13,92 detik.
+
+### 3. Point-in-Time Recovery (PITR)
+
+PITR memanfaatkan Binary Log untuk melacak perubahan database setelah full backup dibuat.
+
+Pengujian dilakukan pada tabel `pitr_demo` di database `olist_recovery_test`.
+
+Hasil pemeriksaan Binary Log menunjukkan transaksi DELETE terhadap data `Data sebelum simulasi bencana`, pada posisi log 154018324 sampai 154018673.
+
+Data berhasil dikembalikan melalui proses restore baseline.
+
+### 4. Pengujian Recovery Point Objective (RPO)
+
+Pengujian RPO menggunakan tabel `rpo_demo`.
+
+Binary Log mencatat perubahan:
+- Data: `Perubahan untuk pengujian RPO`.
+- Waktu transaksi: 17 Desember 2026, 11:40:16.
+- Posisi akhir transaksi: 154019340.
+
+Catatan ini digunakan untuk mengidentifikasi perubahan yang tercatat dalam Binary Log. Nilai RPO aktual bergantung pada selisih waktu antara perubahan terakhir yang berhasil dipulihkan dan waktu terjadinya gangguan.
+
+### 5. Otomatisasi Arsip Binary Log
+
+Arsip Binary Log dijalankan menggunakan PowerShell dan Windows Task Scheduler.
+
+Script utama:
+- `scripts/archive_binlog.ps1`
+
+Nama task:
+- `Olist Binary Log Archive`
+
+Jadwal:
+- Setiap hari pukul 23:30.
+
+Script memeriksa daftar Binary Log, melewati log yang masih aktif, mengarsipkan log yang sudah selesai, serta melakukan verifikasi SHA256.
+
+### 6. Retensi Backup
+
+Pengelolaan retensi dilakukan menggunakan:
+
+- `scripts/rotate_backup.ps1`
+
+Konfigurasi retensi:
+- 28 hari.
+
+Aktivitas rotasi dicatat dalam `backup-olist/rotation.log`.
+
+### 7. Hasil Pengujian
+
+| Pengujian | Hasil |
+|---|---|
+| Full backup | Berhasil dibuat |
+| Restore baseline | Berhasil |
+| Validasi jumlah data orders | 1.093.851 baris |
+| Validasi checksum orders | 4250017735 |
+| Pemeriksaan Binary Log PITR | Transaksi DELETE teridentifikasi |
+| Pemeriksaan Binary Log RPO | Transaksi INSERT teridentifikasi |
+| Arsip Binary Log | Berhasil pada pengujian |
+| Verifikasi format Binary Log | Exit code 0 |
+| Eksekusi rotasi backup | Tercatat dalam rotation.log |
+
+### Kesimpulan
+
+Implementasi backup dan disaster recovery telah mencakup pembuatan full backup, pengujian restore, pemeriksaan Binary Log, simulasi PITR dan RPO, serta otomatisasi arsip dan rotasi backup. Mekanisme ini membantu menjaga ketersediaan data dan mendukung proses pemulihan ketika terjadi gangguan.
