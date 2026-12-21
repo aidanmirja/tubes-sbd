@@ -1,0 +1,13 @@
+REM PERINGATAN:
+REM Dokumentasi ini untuk pengujian pada lingkungan database terisolasi.
+REM Jangan jalankan replay binlog pada server atau database produksi.
+REM Sesuaikan path dan pastikan target pemulihan sudah diverifikasi.
+
+REM 1. Restore baseline ke database pengujian
+mysql -u root --init-command="SET SESSION sql_log_bin=0" olist_recovery_test < "C:\Users\Hikam Putera\Documents\GitHub\tubes-sbd\backup-olist\olist_recovery_test_baseline.sql"
+
+REM 2. Replay binlog setelah transaksi DELETE
+mysqlbinlog --start-position=154018673 "C:\Users\Hikam Putera\Documents\GitHub\tubes-sbd\backup-olist\binlog-archive\mysql-bin.000001" | mysql -u root
+
+REM 3. Verifikasi hasil pemulihan
+mysql -u root -D olist_recovery_test -e "SELECT * FROM rpo_demo; SELECT * FROM pitr_demo;"

@@ -98,6 +98,8 @@ app.get('/api/customers', auth, wrap(async (req, res) => {
 }));
 
 app.get('/api/customers/:id', auth, wrap(async (req, res) => {
+  if (!isId(req.params.id)) throw new HttpError(400, 'customer_id tidak valid');
+
   const [rows] = await pool.execute('SELECT * FROM customers WHERE customer_id = ?', [req.params.id]);
   if (!rows.length) throw new HttpError(404, 'Customer tidak ditemukan');
   const c = rows[0];

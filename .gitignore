@@ -6,3 +6,4 @@ node_modules/
 /backup-olist/*.sql
 /backup-olist/*.bin
 /backup-olist/*.log
+/backup-olist/binlog-archive/

@@ -69,6 +69,19 @@ MySQL 8 (olist_sbd)  --- backup: mysqldump + binary log (Tahap 5)
 - Harga dan penjual pada checkout diambil dari database, bukan dari klien; stok dikurangi atomik
   (`UPDATE ... WHERE stock_qty >= qty`) sehingga tidak pernah negatif.
 
+## Analisis Ancaman Keamanan (CIA)
+
+Analisis keamanan dilakukan berdasarkan tiga aspek CIA, yaitu Confidentiality, Integrity, dan Availability.
+
+| No. | Aspek CIA | Ancaman | Dampak | Mitigasi |
+|---|---|---|---|---|
+| 1 | Confidentiality | Pengguna tidak berwenang mengakses data pribadi pelanggan. | Data pelanggan seperti nomor telepon dapat diketahui pihak yang tidak berhak. | RBAC, pembatasan hak akses, dan enkripsi data sensitif. |
+| 2 | Integrity | Pengguna mengubah data pesanan tanpa izin. | Informasi pesanan dan transaksi menjadi tidak akurat. | Pembatasan hak UPDATE, validasi backend, dan audit log. |
+| 3 | Availability | Gangguan server atau kerusakan database. | Aplikasi tidak dapat digunakan dan data sulit diakses. | Backup berkala, binary log, serta prosedur pemulihan database. |
+
+### Kesimpulan
+
+Penerapan keamanan berdasarkan CIA bertujuan menjaga kerahasiaan data, memastikan keakuratan informasi, dan mempertahankan ketersediaan sistem. Mitigasi diterapkan melalui kontrol akses, enkripsi, audit log, serta mekanisme backup dan recovery.
 ## Struktur repositori
 
 ```
@@ -77,3 +90,52 @@ frontend/   index.html
 sql/        01_app_user.sql  (tambahkan schema.sql dan skrip generator data)
 jmeter/     (rencana .jmx, Tahap 4)
 ```
+
+## Pengujian SQL Injection
+
+Pengujian dilakukan menggunakan database terpisah `sql_injection_lab` agar tidak mengganggu database utama `olist_sbd`.
+
+### Metode pengujian
+- Membuat tabel dummy `users` dengan dua akun contoh.
+- Menjalankan query menggunakan prepared statement melalui `mysql2`.
+- Menguji input yang tidak valid untuk memastikan input diperlakukan sebagai nilai parameter.
+
+### Hasil pengujian
+
+| Skenario | Hasil |
+|---|---|
+| Kredensial contoh yang valid | 1 data ditemukan |
+| Input tidak valid | 0 data ditemukan |
+| Prepared statement | Berhasil |
+
+### Kesimpulan
+Prepared statement memisahkan struktur perintah SQL dari nilai input pengguna. Dengan demikian, input pengguna tidak diproses sebagai bagian dari sintaks SQL.
+
+File pengujian: `backend/sql_injection_demo.js`.
+
+Catatan: Pengujian ini membuktikan perilaku prepared statement, bukan demonstrasi eksploitasi query rentan.
+
+## Pengujian REVOKE (Pencabutan Hak Akses)
+
+Pengujian REVOKE dilakukan menggunakan akun khusus `revoke_test` agar tidak mengganggu akun utama aplikasi.
+
+### Langkah pengujian
+
+1. Membuat akun `revoke_test`.
+2. Memberikan hak SELECT pada tabel `customers`.
+3. Menguji akses sebelum REVOKE dan berhasil membaca 99.443 data pelanggan.
+4. Menjalankan perintah REVOKE untuk mencabut hak SELECT.
+5. Memeriksa hak akses menggunakan SHOW GRANTS.
+6. Menguji kembali akses setelah REVOKE dan mendapatkan penolakan akses.
+
+### Hasil pengujian
+
+| Kondisi | Hasil |
+|---|---|
+| Sebelum REVOKE | SELECT berhasil |
+| Setelah REVOKE | Akses ditolak (ERROR 1044) |
+| SHOW GRANTS | Hanya tersisa USAGE |
+
+### Kesimpulan
+
+Perintah REVOKE berhasil mencabut hak SELECT akun `revoke_test` pada tabel `customers`. Pengujian membuktikan bahwa hak akses pengguna dapat dicabut sesuai kebutuhan keamanan database.
