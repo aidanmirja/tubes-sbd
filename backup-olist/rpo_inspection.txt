@@ -1,0 +1,65 @@
+# The proper term is pseudo_replica_mode, but we use this compatibility alias
+# to make the statement usable on server versions 8.0.24 and older.
+/*!50530 SET @@SESSION.PSEUDO_SLAVE_MODE=1*/;
+/*!50003 SET @OLD_COMPLETION_TYPE=@@COMPLETION_TYPE,COMPLETION_TYPE=0*/;
+DELIMITER /*!*/;
+# at 157
+#261217  7:19:55 server id 1  end_log_pos 126 CRC32 0x7f072e05 	Start: binlog v 4, server v 8.0.30 created 261217  7:19:55 at startup
+# Warning: this binlog is either in use or was not closed properly.
+ROLLBACK/*!*/;
+# at 154018673
+#261217 11:40:16 server id 1  end_log_pos 154018752 CRC32 0xfba791dc 	Anonymous_GTID	last_committed=305	sequence_number=306	rbr_only=no	original_committed_timestamp=1797482416405915	immediate_commit_timestamp=1797482416405915	transaction_length=304
+# original_commit_timestamp=1797482416405915 (2026-12-17 11:40:16.405915 SE Asia Standard Time)
+# immediate_commit_timestamp=1797482416405915 (2026-12-17 11:40:16.405915 SE Asia Standard Time)
+/*!80001 SET @@session.original_commit_timestamp=1797482416405915*//*!*/;
+/*!80014 SET @@session.original_server_version=80030*//*!*/;
+/*!80014 SET @@session.immediate_server_version=80030*//*!*/;
+SET @@SESSION.GTID_NEXT= 'ANONYMOUS'/*!*/;
+# at 154018752
+#261217 11:40:16 server id 1  end_log_pos 154018977 CRC32 0xc639bf5f 	Query	thread_id=68	exec_time=0	error_code=0	Xid = 2156
+use `olist_recovery_test`/*!*/;
+SET TIMESTAMP=1797482416/*!*/;
+SET @@session.pseudo_thread_id=68/*!*/;
+SET @@session.foreign_key_checks=1, @@session.sql_auto_is_null=0, @@session.unique_checks=1, @@session.autocommit=1/*!*/;
+SET @@session.sql_mode=1168113696/*!*/;
+SET @@session.auto_increment_increment=1, @@session.auto_increment_offset=1/*!*/;
+/*!\C cp850 *//*!*/;
+SET @@session.character_set_client=4,@@session.collation_connection=4,@@session.collation_server=255/*!*/;
+SET @@session.lc_time_names=0/*!*/;
+SET @@session.collation_database=DEFAULT/*!*/;
+/*!80011 SET @@session.default_collation_for_utf8mb4=255*//*!*/;
+/*!80013 SET @@session.sql_require_primary_key=0*//*!*/;
+CREATE TABLE IF NOT EXISTS rpo_demo (id INT PRIMARY KEY, keterangan VARCHAR(100), waktu_perubahan DATETIME)
+/*!*/;
+# at 154018977
+#261217 11:40:16 server id 1  end_log_pos 154019056 CRC32 0x695f4008 	Anonymous_GTID	last_committed=306	sequence_number=307	rbr_only=yes	original_committed_timestamp=1797482416413143	immediate_commit_timestamp=1797482416413143	transaction_length=363
+/*!50718 SET TRANSACTION ISOLATION LEVEL READ COMMITTED*//*!*/;
+# original_commit_timestamp=1797482416413143 (2026-12-17 11:40:16.413143 SE Asia Standard Time)
+# immediate_commit_timestamp=1797482416413143 (2026-12-17 11:40:16.413143 SE Asia Standard Time)
+/*!80001 SET @@session.original_commit_timestamp=1797482416413143*//*!*/;
+/*!80014 SET @@session.original_server_version=80030*//*!*/;
+/*!80014 SET @@session.immediate_server_version=80030*//*!*/;
+SET @@SESSION.GTID_NEXT= 'ANONYMOUS'/*!*/;
+# at 154019056
+#261217 11:40:16 server id 1  end_log_pos 154019154 CRC32 0xba9aae07 	Query	thread_id=68	exec_time=0	error_code=0
+SET TIMESTAMP=1797482416/*!*/;
+SET @@session.time_zone='SYSTEM'/*!*/;
+BEGIN
+/*!*/;
+# at 154019154
+#261217 11:40:16 server id 1  end_log_pos 154019233 CRC32 0x041eb367 	Table_map: `olist_recovery_test`.`rpo_demo` mapped to number 303
+# at 154019233
+#261217 11:40:16 server id 1  end_log_pos 154019309 CRC32 0x18acd5a6 	Write_rows: table id 303 flags: STMT_END_F
+### INSERT INTO `olist_recovery_test`.`rpo_demo`
+### SET
+###   @1=1 /* INT meta=0 nullable=0 is_null=0 */
+###   @2='Perubahan untuk pengujian RPO' /* VARSTRING(400) meta=400 nullable=1 is_null=0 */
+###   @3='2026-12-17 11:40:16' /* DATETIME(0) meta=0 nullable=1 is_null=0 */
+# at 154019309
+#261217 11:40:16 server id 1  end_log_pos 154019340 CRC32 0x2763e8d2 	Xid = 2157
+COMMIT/*!*/;
+SET @@SESSION.GTID_NEXT= 'AUTOMATIC' /* added by mysqlbinlog */ /*!*/;
+DELIMITER ;
+# End of log file
+/*!50003 SET COMPLETION_TYPE=@OLD_COMPLETION_TYPE*/;
+/*!50530 SET @@SESSION.PSEUDO_SLAVE_MODE=0*/;
