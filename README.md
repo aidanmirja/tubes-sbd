@@ -1,4 +1,4 @@
-# Tugas Besar Sistem Basis Data: Aplikasi Olist (MySQL 8, InnoDB)
+﻿# Tugas Besar Sistem Basis Data: Aplikasi Olist (MySQL 8, InnoDB)
 
 Aplikasi web sederhana (frontend HTML + JS, backend Node.js/Express) di atas database `olist_sbd`
 yang berisi tabel `orders` lebih dari 1 juta baris.
@@ -207,6 +207,13 @@ Pengelolaan retensi dilakukan menggunakan:
 
 Konfigurasi retensi:
 - 28 hari.
+- File backup SQL dan arsip Binary Log yang memiliki LastWriteTime lebih lama dari 28 hari akan dihapus.
+
+Otomatisasi:
+- Nama task: `Olist Backup Rotation`
+- Jadwal: Setiap hari pukul 23:45.
+- Script: `scripts/rotate_backup.ps1`
+- Proses rotasi dijadwalkan 15 menit setelah arsip Binary Log pukul 23:30.
 
 Aktivitas rotasi dicatat dalam `backup-olist/rotation.log`.
 
@@ -227,3 +234,4 @@ Aktivitas rotasi dicatat dalam `backup-olist/rotation.log`.
 ### Kesimpulan
 
 Implementasi backup dan disaster recovery telah mencakup pembuatan full backup, pengujian restore, pemeriksaan Binary Log, simulasi PITR dan RPO, serta otomatisasi arsip dan rotasi backup. Mekanisme ini membantu menjaga ketersediaan data dan mendukung proses pemulihan ketika terjadi gangguan.
+
