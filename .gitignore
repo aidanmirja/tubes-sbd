@@ -7,3 +7,16 @@ node_modules/
 /backup-olist/*.bin
 /backup-olist/*.log
 /backup-olist/binlog-archive/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Environment
+.env
+.env.*
+!.env.example
