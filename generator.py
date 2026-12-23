@@ -9,7 +9,7 @@ DB_CONFIG = {
     "host": "localhost",
     "user": "root",
     "password": "",
-    "database": "olist_sbd_test"
+    "database": "olist_sbd"
 }
 
 TARGET_ROWS = 1093851
